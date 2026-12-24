@@ -1,4 +1,21 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Load Three.js with a backup CDN so a single CDN/network issue does not leave the game on its loading screen.
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+  console.warn('Primary Three.js CDN failed; trying backup CDN.', primaryError);
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (backupError) {
+    console.error('Both Three.js CDNs failed.', primaryError, backupError);
+    const bootScreen = document.querySelector('#boot');
+    if (bootScreen) {
+      bootScreen.innerHTML = '<h2>ગેમ લોડ થઈ શકી નથી</h2><p style="max-width:560px;margin:16px auto">Three.js લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ કનેક્શન તપાસો, VPN / ad-blocker બંધ કરીને Ctrl + Shift + R દબાવો.</p><pre style="white-space:pre-wrap;color:#ffb4a8"></pre>';
+      bootScreen.querySelector('pre').textContent = String(backupError?.message || primaryError?.message || 'CDN load failed');
+    }
+    throw backupError;
+  }
+}
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const state={money:500,earned:0,customers:0,rep:0,device:'pc',role:'barber',name:'દક્ષ',tool:'scissors',cutting:false,cutProgress:0,current:null,muted:false,day:1,hour:9,minute:0,food:0,room:null,user:null,channel:null,peer:null,pc:null,localStream:null};
@@ -37,7 +54,7 @@ function interact(){if(state.cutting){finishCut();return}let nearest=customers.s
 function startCut(){if(!state.current){toast('પહેલા ગ્રાહક પાસે જાઓ');return}state.cutting=true;state.cutProgress=0;$('#cutModal').classList.add('hidden');setTask('કટિંગ ચાલુ છે…','ગ્રાહકના માથા પાસે ક્લિક કરો અથવા E દબાવો.');toast('સાધન પસંદ કરો અને ગ્રાહક પર ક્લિક કરો!')}
 function finishCut(){if(!state.cutting)return;state.cutting=false;let d=state.current.group.userData;let btn=$('[data-cut].chosen')||null;let price=state.pendingPrice||100;state.money+=price;state.earned+=price;state.customers++;state.rep++;$('#money').textContent='₹'+state.money;$('#earned').textContent='₹'+state.earned;$('#customers').textContent=state.customers;$('#rep').textContent=state.rep;$('#rating').textContent='★ '+Math.min(5,3.8+state.rep*.06).toFixed(1);say(d.name,'વાહ ભાઈ વાહ! એકદમ જક્કાસ કટિંગ કર્યું. આ લો તમારા પૈસા.');toast('₹'+price+' મળ્યા! ગ્રાહક ખુશ થયો.');salonGroup.remove(state.current.group);customers=customers.filter(c=>c!==state.current);state.current=null;setTask('આગળના ગ્રાહકની રાહ જુઓ','સલૂનનો ધંધો જોરમાં છે!');save();setTimeout(spawnCustomer,4500)}
 function chooseTool(t){state.tool=t;$$('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));toast(({scissors:'કાતર તૈયાર ✂',clipper:'મશીન ચાલુ ⚡',comb:'કાંસકો હાથમાં 🪮',razor:'રેઝર તૈયાર 🪒'})[t])}
-function action(a){if(a==='chai'||a==='snack'){let cost=a==='chai'?20:65;if(state.money<cost){toast('ખિસ્સામાં પૈસા ઓછા છે!');return}state.money-=cost;$('#money').textContent='₹'+state.money;say(a==='chai'?'રમેશ ચા વાળા':'નાસ્તાવાળા ભાઈ',a==='chai'?'લો દક્ષભાઈ, કડક મસાલા ચા! દસ મિનિટે ફરી આવીશ.':'આ લો ગરમ ગાંઠિયા, ખમણ ને જલેબી. મજા પડી જાય!', '☕');toast((a==='chai'?'ચા':'ગુજરાતી નાસ્તો')+' માટે ₹'+cost કપાયા.');save()}else if(a==='phone')$('#phoneModal').classList.remove('hidden');else if(a==='home'){say('ઘરે મમ્મી','બેટા, રાત પડી ગઈ. દુકાન બંધ કરીને ઘરે આવી જજે. કાલે વહેલા ઊઠવાનું છે.');toast('રાતે ઘરે જઈને આરામ કરો.')}else if(a==='car'){toast('ગાડી બહાર પાર્ક છે.');say('કૃપાલ','દક્ષ, ગાડીની ચાવી મારી પાસે છે. સાંજે ઘરે સાથે જઈશું!')}else if(a==='massage'){state.pendingPrice=220;state.current=customers[0]||null;if(state.current){$('#cutCustomer').textContent='ફેશિયલ અને મસાજ સર્વિસ પસંદ કરો.';$('#cutModal').classList.remove('hidden')}else toast('ફેશિયલ માટે ગ્રાહક આવવા દો!')}}
+function action(a){if(a==='chai'||a==='snack'){let cost=a==='chai'?20:65;if(state.money<cost){toast('ખિસ્સામાં પૈસા ઓછા છે!');return}state.money-=cost;$('#money').textContent='₹'+state.money;say(a==='chai'?'રમેશ ચા વાળા':'નાસ્તાવાળા ભાઈ',a==='chai'?'લો દક્ષભાઈ, કડક મસાલા ચા! દસ મિનિટે ફરી આવીશ.':'આ લો ગરમ ગાંઠિયા, ખમણ ને જલેબી. મજા પડી જાય!', '☕');toast((a==='chai'?'ચા':'ગુજરાતી નાસ્તો')+' માટે ₹'+cost+' કપાયા.');save()}else if(a==='phone')$('#phoneModal').classList.remove('hidden');else if(a==='home'){say('ઘરે મમ્મી','બેટા, રાત પડી ગઈ. દુકાન બંધ કરીને ઘરે આવી જજે. કાલે વહેલા ઊઠવાનું છે.');toast('રાતે ઘરે જઈને આરામ કરો.')}else if(a==='car'){toast('ગાડી બહાર પાર્ક છે.');say('કૃપાલ','દક્ષ, ગાડીની ચાવી મારી પાસે છે. સાંજે ઘરે સાથે જઈશું!')}else if(a==='massage'){state.pendingPrice=220;state.current=customers[0]||null;if(state.current){$('#cutCustomer').textContent='ફેશિયલ અને મસાજ સર્વિસ પસંદ કરો.';$('#cutModal').classList.remove('hidden')}else toast('ફેશિયલ માટે ગ્રાહક આવવા દો!')}}
 function save(){localStorage.setItem('reseCuiteSave',JSON.stringify({money:state.money,earned:state.earned,customers:state.customers,rep:state.rep,day:state.day}))}
 function load(){try{let s=JSON.parse(localStorage.getItem('reseCuiteSave'));if(s)Object.assign(state,s)}catch{}$('#money').textContent='₹'+state.money;$('#earned').textContent='₹'+state.earned;$('#customers').textContent=state.customers;$('#rep').textContent=state.rep;}
 function resize(){let w=$('#world').clientWidth,h=$('#world').clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
