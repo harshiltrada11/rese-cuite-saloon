@@ -1,43 +1,31 @@
-# RESE CUITE SALOON — Gujarati 3D web game
+# RESE CUITE SALOON — Gujarati salon game
 
-A playable browser-game prototype for Daksh & Krupal's desi Surat salon. Includes a procedural 3D salon, customer queue, Gujarati dialogue with browser speech synthesis, hair-service selection, keyboard/mouse/touch controls, money/ratings, snacks/tea/phone/home actions, local autosave, and optional Supabase Google sign-in + friend-room signaling/voice-chat foundation.
+## Online multiplayer + voice
+This build includes a **two-player private room** using Supabase Realtime for player-position sync and WebRTC for live microphone audio.
 
-## Run it
+### Required one-time setup
+1. Create a Supabase project.
+2. In Supabase → Authentication → Providers, enable **Google** and configure Google OAuth credentials.
+3. In Authentication → URL Configuration, add your Vercel URL to Site URL and Redirect URLs.
+4. In Project Settings → API, copy the Project URL and public anon/publishable key.
+5. Copy `js/config.example.js` to `js/config.js` and fill those two values. Never use the service-role key in browser code.
+6. In Supabase → Database → Replication/Realtime, ensure Realtime is enabled for Broadcast and Presence (the app uses private room channels with Presence/Broadcast).
+7. Deploy the folder contents to the GitHub repository root and redeploy on Vercel.
 
-This uses ES modules and Three.js, so open it through a local web server (not by double-clicking `index.html`).
+### How two people join
+1. Both players open the deployed game and choose a name.
+2. Both open ☰ → Friend room.
+3. Both click Google login (each with their own Google account).
+4. Both enter the **same room code**, for example `SURAT2026`, and click “Join / Create room”.
+5. Both click “🎙 Mic on” and allow microphone access. Use headphones to avoid echo.
 
-1. Unzip the folder.
-2. In the folder, run `python -m http.server 8000` (or use VS Code Live Server).
-3. Open `http://localhost:8000`.
-4. Select PC or phone controls, choose Barber or Customer, and enter the salon.
+Room is limited to **two players**. Multiplayer positions use Supabase Realtime. Voice uses browser WebRTC with Google's public STUN server; some mobile/carrier/corporate networks require a TURN relay, which must be configured for reliable voice on every network. Mic requires HTTPS and user permission.
 
-Internet is needed for the Three.js CDN and Google Fonts. Gujarati voice availability depends on the browser/OS; when no Gujarati voice exists, the browser may use Hindi or its default voice.
+## Deploy
+Upload the contents of `Rese_Cuite_Saloon` to the root of your GitHub repository (so `index.html` is at root), commit, and redeploy on Vercel. Hard refresh with Ctrl+Shift+R.
+
+## Local run
+Run `python -m http.server 8000` in this folder and open `http://localhost:8000`. Do not open index.html directly as a file. Internet is required for Three.js and Supabase CDN.
 
 ## Controls
-
-- PC: WASD / arrow keys to move; E to talk/interact; mouse click a customer/head during a haircut; keys 1–4 select scissors, clipper, comb and razor; Esc closes menus.
-- Phone: on-screen D-pad and E button. Rotate/inspect with touch/mouse; tap a customer during haircut.
-- Choose a service, select a tool, then click/tap the customer several times or press E to finish.
-
-## Supabase setup (optional)
-
-1. Create a project at https://supabase.com/.
-2. In Authentication → Providers, enable Google. Add your local and deployed site URLs to Authentication → URL Configuration and Google OAuth redirect settings.
-3. Open SQL Editor and run `supabase-schema.sql`.
-4. Copy `js/config.example.js` to `js/config.js`, then fill `SUPABASE_URL` and the anon/publishable key from Project Settings → API.
-5. Deploy the folder to Vercel/Netlify. Add your deployed domain to Supabase redirect URLs.
-6. In Realtime settings, make sure Broadcast is enabled. Sign in with Google, enter your friend's user UID, and invite them.
-
-**Security:** only put the Supabase project URL and public anon/publishable key in the browser. Never put a service-role key in this project. Review RLS policies before production.
-
-## Important prototype notes
-
-This is a playable vertical-slice/prototype, not a finished commercial multiplayer title. The salon and characters are built from procedural 3D shapes rather than scanned realistic human models. Local progress is saved in the browser. The SQL creates profile/friendship tables, while this prototype's realtime invite/voice signaling is a foundation: both players must join compatible room sessions, and production-grade friend search, invitation acceptance, reconnect handling, TURN relay, synchronized world state, and cloud profile persistence still need implementation/testing. WebRTC microphone access requires HTTPS (localhost is allowed). A reliable public voice service should configure TURN servers; Google STUN alone is not sufficient for every network.
-
-## Project structure
-
-- `index.html` — UI and game screens
-- `style.css` — responsive dark green glass-inspired styling
-- `js/game.js` — Three.js world, interactions, Gujarati dialogue, local save and optional Supabase/WebRTC hooks
-- `js/config.example.js` — Supabase config template
-- `supabase-schema.sql` — database tables and RLS policies
+PC: WASD / arrow keys move; E interacts; 1–4 choose tools; click customer during cutting. Phone: on-screen D-pad and E button.
