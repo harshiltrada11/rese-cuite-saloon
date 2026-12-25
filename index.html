@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#1a120b" />
+    <title>Rajkumar Hair Cut — Surat</title>
+    <meta name="description" content="Rajkumar Hair Cut ? Surat open-world salon life web game. Play as Krupal, Daksh, Harshil, Vyom or Gaurav." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="/assets/index-C8fhdNB1.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BZhyXtt_.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="brand-pill">
+            <span class="brand-mark">✂</span>
+            <div class="brand-text">
+              <strong>Rajkumar Hair Cut</strong>
+              <small>Surat • સુરત</small>
+            </div>
+          </div>
+          <div class="hud-stats">
+            <div class="stat-chip"><span class="stat-label">PLAYER</span><span id="hud-player" class="stat-value">-</span></div>
+            <div class="stat-chip"><span class="stat-label">ROLE</span><span id="hud-role" class="stat-value">-</span></div>
+            <div class="stat-chip money"><span class="stat-label">₹ WALLET</span><span id="hud-money" class="stat-value">0</span></div>
+            <div class="stat-chip"><span class="stat-label">TIME</span><span id="hud-time" class="stat-value">08:00 AM</span></div>
+            <div class="stat-chip"><span class="stat-label">LOCATION</span><span id="hud-location" class="stat-value">Rajkumar Salon</span></div>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-camera" class="icon-btn" title="Camera View (V)">👁 <span>1st/3rd</span></button>
+            <button id="btn-phone" class="icon-btn phone-btn" title="Phone (P)">📱 <span>Phone</span></button>
+          </div>
+        </div>
+
+        <div class="hud-left">
+          <div class="panel-card mission-card">
+            <div class="panel-title">LIVE TASK / લાઇવ કામ</div>
+            <div id="mission-text" class="mission-text">Welcome to Rajkumar Hair Cut.</div>
+            <div id="mission-sub" class="mission-sub">Tip: Use WASD to move, mouse to look.</div>
+          </div>
+          <div class="panel-card queue-card">
+            <div class="panel-title">CUSTOMER / ORDER QUEUE</div>
+            <div id="queue-list" class="queue-list"></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="panel-card minimap-card">
+            <div class="panel-title">SURAT MAP</div>
+            <canvas id="minimap" width="220" height="220"></canvas>
+            <div id="minimap-label" class="minimap-label">Rajkumar Hair Cut • Ring Road</div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="controls-hint" id="controls-hint">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+            <span><kbd>Mouse</kbd> Look</span>
+            <span><kbd>E</kbd> Interact</span>
+            <span><kbd>V</kbd> View</span>
+            <span><kbd>P</kbd> Phone</span>
+            <span><kbd>Shift</kbd> Run</span>
+          </div>
+          <div id="interaction-prompt" class="interaction-prompt hidden">Press <kbd>E</kbd> to interact</div>
+        </div>
+
+        <div id="dialogue-box" class="dialogue-box hidden">
+          <div class="dialogue-speaker">
+            <span id="dialogue-name">Customer</span>
+            <span id="dialogue-tag" class="dialogue-tag">NPC</span>
+          </div>
+          <div id="dialogue-text" class="dialogue-text"></div>
+          <div id="dialogue-choices" class="dialogue-choices"></div>
+        </div>
+
+        <!-- Work Minigame Overlay -->
+        <div id="work-overlay" class="work-overlay hidden">
+          <div class="work-shell">
+            <div class="work-header">
+              <div>
+                <div class="panel-title">REAL WORK MODE / કામ કરો</div>
+                <div id="work-title" class="work-title">Haircut</div>
+                <div id="work-sub" class="work-sub">Dotted line follow kari ne tool chalavo.</div>
+              </div>
+              <button id="work-close" class="close-btn">✕</button>
+            </div>
+            <div class="work-body">
+              <div class="work-canvas-wrap">
+                <canvas id="work-canvas" width="520" height="420"></canvas>
+                <div class="work-hint" id="work-hint">Mouse/touch thi dotted line par tool drag karo</div>
+              </div>
+              <div class="work-side">
+                <div class="work-customer" id="work-customer">Customer: -</div>
+                <div class="work-steps" id="work-steps"></div>
+                <div class="work-tool" id="work-tool">Tool: ✂ Scissor</div>
+                <div class="action-progress-wrap">
+                  <div class="action-progress-label"><span id="work-label">Progress</span><span id="work-percent">0%</span></div>
+                  <div class="action-progress"><div id="work-progress-bar" class="action-progress-bar"></div></div>
+                </div>
+                <button id="work-done" class="primary-btn work-done-btn" disabled>Complete Service</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mobile-controls" class="mobile-controls hidden">
+          <div class="joystick-zone" id="joystick-zone">
+            <div class="joystick-base"><div class="joystick-knob" id="joystick-knob"></div></div>
+          </div>
+          <div class="mobile-actions">
+            <button class="mobile-btn" id="m-action">E</button>
+            <button class="mobile-btn" id="m-run">RUN</button>
+            <button class="mobile-btn" id="m-view">VIEW</button>
+            <button class="mobile-btn" id="m-phone">PHONE</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="speed-fx" class="speed-fx"></div>
+      <div id="car-seats" class="car-seats hidden"></div>
+      <div id="mp-count" class="mp-count hidden"></div>
+      <div id="chat-box" class="chat-box hidden">
+        <div id="chat-log" class="chat-log"></div>
+        <div class="chat-input-row"><input id="chat-input" maxlength="120" placeholder="Multiplayer chat..."/><button id="chat-send" class="mini-btn">Send</button></div>
+      </div>
+      <div id="phone-modal" class="overlay hidden">
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div class="phone-header">
+            <div>
+              <div class="phone-title">SuratPhone</div>
+              <div id="phone-sub" class="phone-sub">Krupal • UID: -</div>
+            </div>
+            <button id="phone-close" class="close-btn">✕</button>
+          </div>
+          <div class="phone-apps">
+            <button class="phone-app active" data-app="home">🏠 Home</button>
+            <button class="phone-app" data-app="contacts">📞 Contacts</button>
+            <button class="phone-app" data-app="map">🗺 Map</button>
+            <button class="phone-app" data-app="friends">👥 Friends</button>
+            <button class="phone-app" data-app="wallet">💰 Wallet</button>
+          </div>
+          <div id="phone-content" class="phone-content"></div>
+        </div>
+      </div>
+
+      <div id="menu" class="menu-overlay">
+        <div class="menu-bg-orb orb-a"></div>
+        <div class="menu-bg-orb orb-b"></div>
+        <div class="menu-shell">
+          <div class="menu-left">
+            <div class="eyebrow">SURAT OPEN-WORLD WEB GAME</div>
+            <h1 class="game-title"><span class="title-top">Rajkumar</span><span class="title-main">Hair Cut</span></h1>
+            <p class="game-tagline">રાજકુમાર હેર કટ • Surat no salon, city life, drama, kaam ane masti.</p>
+            <div class="hero-badges">
+              <span class="hero-badge">1st / 3rd Person</span>
+              <span class="hero-badge">Surat City</span>
+              <span class="hero-badge">5 Role Characters</span>
+              <span class="hero-badge">Real Work Minigames</span>
+            </div>
+            <div class="poster-card">
+              <div class="poster-scene">
+                <div class="poster-sun"></div>
+                <div class="poster-building b1"></div>
+                <div class="poster-building b2"></div>
+                <div class="poster-building b3"></div>
+                <div class="poster-sign">RAJKUMAR<br><small>HAIR CUT</small></div>
+                <div class="poster-road"></div>
+                <div class="poster-car"></div>
+                <div class="poster-chair"></div>
+              </div>
+              <div class="poster-caption"><strong>Full Surat vibe.</strong> Salon, chai, nasta, car, friends ane city life — badhu ek web game ma.</div>
+            </div>
+          </div>
+          <div class="menu-right">
+            <div class="setup-card">
+              <div class="setup-steps">
+                <div class="step-dot active" data-step-dot="1">1</div>
+                <div class="step-line"></div>
+                <div class="step-dot" data-step-dot="2">2</div>
+                <div class="step-line"></div>
+                <div class="step-dot" data-step-dot="3">3</div>
+              </div>
+              <div class="setup-step active" id="step-1">
+                <div class="step-kicker">STEP 1</div>
+                <h2>Keva device par ramso?</h2>
+                <p class="step-desc">Choose your device. Controls game mujab set thase.</p>
+                <div class="choice-grid two">
+                  <button class="choice-card selected" data-device="pc"><div class="choice-icon">🖥️</div><div class="choice-title">PC / Laptop</div><div class="choice-sub">Keyboard + Mouse controls</div></button>
+                  <button class="choice-card" data-device="mobile"><div class="choice-icon">📱</div><div class="choice-title">Mobile</div><div class="choice-sub">Touch joystick + buttons</div></button>
+                </div>
+                <button class="primary-btn" id="to-step-2">Aagal vadho →</button>
+              </div>
+              <div class="setup-step" id="step-2">
+                <div class="step-kicker">STEP 2</div>
+                <h2>Tamaru naam</h2>
+                <p class="step-desc">Name lakho. Game automatic UID banavse.</p>
+                <label class="field-label" for="player-name">Player Name</label>
+                <input id="player-name" class="text-input" maxlength="20" placeholder="e.g. Krupal / Daksh / Tamaro naam" />
+                <div class="uid-row"><span class="uid-label">AUTO UID</span><span id="uid-preview" class="uid-value">SRK-0000</span><button id="regen-uid" class="mini-btn">↻</button></div>
+                <div class="field-row"><button class="secondary-btn" id="back-step-1">← Back</button><button class="primary-btn" id="to-step-3">Aagal vadho →</button></div>
+              </div>
+              <div class="setup-step" id="step-3">
+                <div class="step-kicker">STEP 3</div>
+                <h2>Shu karvu chhe?</h2>
+                <p class="step-desc">Pehla role type pasand karo, pachi character select karo.</p>
+                <div class="choice-grid two compact">
+                  <button class="choice-card selected" data-mode="barber"><div class="choice-icon">💈</div><div class="choice-title">Barber Banu</div><div class="choice-sub">Salon ma kaam karvu</div></button>
+                  <button class="choice-card" data-mode="customer"><div class="choice-icon">🪑</div><div class="choice-title">Vaal Kapava</div><div class="choice-sub">Customer bani ne avvu</div></button>
+                </div>
+                <div class="field-label mt">Character select karo</div>
+                <div id="character-grid" class="character-grid"></div>
+                <div id="portrait-picker" class="portrait-picker"></div>
+                <div class="field-label mt">Game mode</div>
+                <div class="choice-grid two compact">
+                  <button class="choice-card selected" data-gamemode="single"><div class="choice-icon">🎮</div><div class="choice-title">Single Player</div><div class="choice-sub">Baki roles bot sambhalse</div></button>
+                  <button class="choice-card" data-gamemode="multi"><div class="choice-icon">🌐</div><div class="choice-title">Multiplayer</div><div class="choice-sub">Friends sathe live (Supabase Realtime)</div></button>
+                </div>
+                <div class="field-row"><button class="secondary-btn" id="back-step-2">← Back</button><button class="primary-btn start-btn" id="start-game">GAME START ▶</button></div>
+                <div class="auth-row">
+                  <button class="small-btn primary" id="btn-google-login">Google Login (Supabase)</button>
+                  <button class="small-btn" id="btn-save-cloud">Save Progress</button>
+                  <span id="auth-status" class="auth-status">Local mode (not signed in)</span>
+                </div>
+                <p class="setup-note">Supabase: .env ma VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY set karo. Google OAuth Supabase Auth ma enable karo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="menu-footer"><span>© Rajkumar Hair Cut • Surat</span><span>Made for web • PC + Mobile</span></div>
+      </div>
+    </div>
+  </body>
+</html>
