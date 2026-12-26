@@ -272,8 +272,8 @@
 
 <script>
   /* ============ SUPABASE CONNECTION ============ */
-  const SUPABASE_URL = 'https://your-project-ref.supabase.co';
-  const SUPABASE_ANON_KEY = 'your-anon-key-here';
+  const SUPABASE_URL = 'https://dhrfdttwmjcuerucnmpe.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_2F3QzAh34_u00d7-gO6aOg_1gRoV735';
   const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const googleBtn = document.getElementById('googleBtn');
@@ -288,7 +288,7 @@
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: 'https://rajkumarsaloon.vercel.app/home.html'
+          redirectTo: 'https://gamadiyospiderman.vercel.app/home.html'
         }
       });
       if (error) throw error;
