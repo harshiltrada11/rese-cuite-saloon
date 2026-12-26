@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en-GU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ગૅમડિયો સ્પાઈડરમેન - ડેશબોર્ડ</title>
+<meta name="theme-color" content="#0a2a63">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&family=Navlakha:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+  :root {
+    --spider-red: #e31b23;
+    --spider-red-dark: #8e0e14;
+    --spider-blue: #0a2a63;
+    --spider-blue-dark: #05153a;
+    --spider-blue-light: #1a3a8f;
+    --web-gray: #08080c;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(227,27,35,0.18);
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+    --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    --shadow-md: 0 20px 50px rgba(0,0,0,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Poppins', 'Navlakha', sans-serif;
+    background: var(--web-gray);
+    color: var(--text-main);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  .web-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(10, 42, 99, 0.2) 0%, transparent 50%),
+      linear-gradient(180deg, #050508 0%, #0a0a12 100%);
+  }
+
+  /* ============ NAVBAR ============ */
+  nav {
+    position: fixed; top: 0; width: 100%; padding: 1rem 5%;
+    background: rgba(5,5,8,0.8);
+    backdrop-filter: blur(20px);
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 1000; border-bottom: 1px solid var(--glass-border);
+    transition: var(--transition);
+  }
+  nav.scrolled { padding: 0.7rem 5%; box-shadow: 0 4px 30px rgba(0,0,0,0.6); }
+  .logo { font-size: 1.7rem; font-weight: 900; letter-spacing: 2px; text-decoration: none; color: #fff; }
+  .logo span { color: var(--spider-red); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; transition: var(--transition); }
+  .nav-links a:hover { color: var(--spider-red); }
+  .user-badge {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.9rem;
+  }
+  .logout-btn {
+    background: var(--spider-red); color: #fff; border: none;
+    padding: 0.5rem 1.2rem; border-radius: 50px; font-weight: 700; cursor: pointer;
+    transition: var(--transition);
+  }
+  .logout-btn:hover { background: var(--spider-red-dark); }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: 90vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 0 1rem 6rem;
+    position: relative;
+  }
+  .hero-tag {
+    display: inline-block; padding: 0.5rem 1.2rem; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 50px;
+    color: var(--spider-red); font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 1.5px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 900; line-height: 1;
+    margin-bottom: 1.4rem; letter-spacing: -2px;
+    background: linear-gradient(to bottom, #fff 50%, var(--spider-red) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero h1 .guj { color: var(--spider-red); font-family: 'Navlakha', sans-serif; }
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.3rem); color: var(--text-muted);
+    max-width: 700px; margin: 0 auto 2.5rem; line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 1.1rem 2.4rem; border-radius: 50px; font-weight: 700; font-size: 1rem;
+    text-decoration: none; cursor: pointer; transition: var(--transition);
+    border: none; display: inline-block;
+  }
+  .btn-download {
+    background: linear-gradient(135deg, var(--spider-red), var(--spider-red-dark));
+    color: #fff; box-shadow: 0 0 35px rgba(227,27,35,0.5);
+  }
+  .btn-download:hover { transform: translateY(-4px); box-shadow: 0 0 55px rgba(227,27,35,0.8); }
+  .btn-outline {
+    background: transparent; color: #fff; border: 2px solid var(--glass-border);
+  }
+  .btn-outline:hover { border-color: var(--spider-red); color: var(--spider-red); }
+
+  /* ============ FEATURES ============ */
+  .features { padding: 5rem 5%; background: #08080c; border-top: 1px solid var(--glass-border); }
+  .section-title {
+    font-size: 2rem; font-weight: 800; text-align: center; margin-bottom: 3rem;
+    color: #fff; letter-spacing: -0.5px;
+  }
+  .section-title span { color: var(--spider-red); }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem; max-width: 1200px; margin: 0 auto;
+  }
+  .feature-card {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+    padding: 2.5rem; border-radius: 24px; transition: var(--transition);
+    backdrop-filter: blur(12px);
+  }
+  .feature-card:hover { transform: translateY(-6px); border-color: var(--spider-red); box-shadow: var(--shadow-md); }
+  .feature-icon { font-size: 2.6rem; margin-bottom: 1.2rem; display: block; }
+  .feature-card h3 { font-size: 1.3rem; margin-bottom: 0.9rem; color: #fff; }
+  .feature-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+  /* ============ SHOWCASE ============ */
+  .showcase { padding: 5rem 5%; background: #050508; }
+  .showcase-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+  }
+  .showcase-item {
+    background: rgba(255,255,255,0.03); border-radius: 20px;
+    overflow: hidden; border: 1px solid var(--glass-border);
+    aspect-ratio: 16/9; position: relative;
+    transition: var(--transition);
+  }
+  .showcase-item:hover { transform: scale(1.03); border-color: var(--spider-red); }
+  .showcase-item::before {
+    content: attr(data-label); position: absolute; bottom: 1rem; left: 1rem;
+    background: rgba(0,0,0,0.75); padding: 0.5rem 1rem; border-radius: 8px;
+    font-size: 0.85rem; color: #fff; backdrop-filter: blur(4px);
+  }
+
+  /* ============ DOWNLOAD ============ */
+  .download-section { padding: 7rem 5%; background: #050508; text-align: center; }
+  .download-card {
+    max-width: 650px; margin: 0 auto; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08); padding: 4rem 2.5rem;
+    border-radius: 40px; backdrop-filter: blur(24px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+  }
+  .download-card h2 { font-size: 2.2rem; margin-bottom: 1rem; color: #fff; }
+  .download-card p { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 1.05rem; }
+  .download-options { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+  .download-options .btn { min-width: 200px; }
+
+  /* ============ FOOTER ============ */
+  footer {
+    padding: 3rem 5%; border-top: 1px solid var(--glass-border);
+    text-align: center; color: var(--text-muted); font-size: 0.9rem;
+  }
+  footer a { color: var(--spider-red); text-decoration: none; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hero h1 { font-size: 2.6rem; }
+    .download-card { padding: 3rem 1.5rem; }
+    .download-options { flex-direction: column; align-items: center; }
+    .download-options .btn { width: 100%; max-width: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="web-bg"></div>
+
+<nav id="navbar">
+  <a href="#" class="logo">ગૅમડિયો <span>સ્પાઈડરમેન</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">વિશેષતા</a></li>
+    <li><a href="#showcase">દેખાવ</a></li>
+    <li><a href="#download">ડાઉનલોડ</a></li>
+  </ul>
+  <div class="user-badge">
+    <span id="userName">યુઝર</span>
+    <button class="logout-btn" onclick="logout()">લૉગઆઉટ</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">સુરત ઓપન વર્લ્ડ • ગુજરાતી સ્પાઈડરમેન</div>
+    <h1>ગૅમડિયો <span class="guj">સ્પાઈડરમેન</span></h1>
+    <p>લૉગિન સફળ! હવે ગેમ ડાઉનલોડ કરો, સુરત શહેર માં ફ્રી રોમ કરો અને મલ્ટીપ્લેયર મોડનો આનંદ લો.</p>
+    <div class="hero-actions">
+      <a href="#download" class="btn btn-download">ગેમ ડાઉનલોડ કરો</a>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <h2 class="section-title">ગમે તે વિશેષતા <span>Features</span></h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🕷️</span>
+      <h3>સ્પાઇડરમેન ક્ષમતાઓ</h3>
+      <p>જાળ શૂટ, વોલ ક્રોલ, જાળ સ્વિંગ, સુપર જમ્પ, સ્પાઇડર સેન્સ – બધું કામ કરે છે.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🚗</span>
+      <h3>બધા વાહન ચલાવો</h3>
+      <p>સાઇકલ, કાર, ટ્રેન, પ્લેન, BRTS બસ અને ઓટો-રિક્ષા – સુરતના રaste પર ફરો.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🗺️</span>
+      <h3>પૂરો સુરત મેપ</h3>
+      <p>તાપી નદી, ડુમ્બસ બીચ, નયા ડુમ્બસ બીચ, રેલવે સ્ટેશન, પુલ, બધા વિસ્તાર – જીન્ત પેપર જેવો.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🗣️</span>
+      <h3>ગુજરાતી ભાષા</h3>
+      <p>ગુજરાતી ડાયલોગ્સ, ગુજરાતી અવાજ (વોઇસ), ગુજરાતી સ્તર અને મૂવી કેમાંટ્સ.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">👥</span>
+      <h3>મલ્ટીપ્લેયર</h3>
+      <p>Supabase + Google Loginથી યુઝર ID અને નામ જનરેટ થશે – ઓનલાઇન મલ્ટીપ્લેયર મોડ.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🎬</span>
+      <h3>સિનેમેટિક શોટ્સ</h3>
+      <p>GTA જેવા સિનેમેટિક કેમેરા શોટ્સ, સ્લો મોશન અને લેટરબોક્સ મોડ.</p>
+    </div>
+  </div>
+</section>
+
+<section class="showcase" id="showcase">
+  <h2 class="section-title">ગેમ્પ્લે <span>Showcase</span></h2>
+  <div class="showcase-grid">
+    <div class="showcase-item" data-label="Surat City View"></div>
+    <div class="showcase-item" data-label="Dumas Beach"></div>
+    <div class="showcase-item" data-label="Tapi River Bridge"></div>
+    <div class="showcase-item" data-label="Spider-Man Swing"></div>
+    <div class="showcase-item" data-label="BRTS Bus"></div>
+    <div class="showcase-item" data-label="Google Maps Navigation"></div>
+  </div>
+</section>
+
+<section class="download-section" id="download">
+  <div class="download-card">
+    <h2>ગેમ ડાઉનલોડ કરો</h2>
+    <p>ગૅમડિયો સ્પાઈડરમેન – સુરત ઓપન વર્લ્ડ. પીસી અને ફોન બંને પર ચાલે છે.</p>
+    <div class="download-options">
+      <a href="https://github.com/YOUR_USERNAME/gamadiyo-spiderman/releases/latest/download/GamadiyoSpiderman_Windows.zip" class="btn btn-download">
+        💻 પીસી (.exe) – 150 MB
+      </a>
+      <a href="https://github.com/YOUR_USERNAME/gamadiyo-spiderman/releases/download/v1.0/GamadiyoSpiderman.apk" class="btn btn-outline" download>
+        📱 એન્ડ્રોઇડ (.apk)
+      </a>
+    </div>
+    <p style="margin-top: 1.5rem; font-size: 0.85rem; color: #888;">
+      લેટેસ્ટ વર્ઝન GitHub Releases પર ઉપલબ્ધ છે.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 ગૅમડિયો સ્પાઈડરમેન — સુરત ઓપન વર્લ્ડ ગેમ. બનાવ્યું Godot 4.4 + Supabase + Vercel સાથે.</p>
+  <p><a href="#" style="color: var(--spider-red);">ગોપનીયતા નીતિ</a> | <a href="#" style="color: var(--spider-red);">સંપર્ક</a></p>
+</footer>
+
+<script>
+  const SUPABASE_URL = 'https://your-project-ref.supabase.co';
+  const SUPABASE_ANON_KEY = 'your-anon-key-here';
+  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const userNameEl = document.getElementById('userName');
+
+  // Check existing session
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (data.session) {
+      userNameEl.textContent = data.session.user.email || 'યુઝર';
+    } else {
+      window.location.href = 'index.html';
+    }
+  });
+
+  async function logout() {
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+  }
+
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+  });
+</script>
+</body>
+</html>
