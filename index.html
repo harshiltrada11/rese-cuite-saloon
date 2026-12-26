@@ -3,170 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gamadiyo Spiderman - Surat Open World Game</title>
-<meta name="description" content="ગૅમડિયો સ્પાઈડરમેન - સુરત ઓપન વર્લ્ડ ગેમ. ગુજરાતી કાઠીયાવાડી ખેસ સાથે સ્પાઈડરમેન. પીસી અને ફોન પર ડાઉનલોડ કરો.">
+<title>ગૅમડિયો સ્પાઈડરમેન - સુરત ઓપન વર્લ્ડ ગેમ</title>
+<meta name="description" content="ગુજરાતી કાઠીયાવાડી ખેસ સાથે સ્પાઈડરમેન સૂટ. સુરત શહેરમાં ફ્રી રોમ. પીસી અને ફોન પર ડાઉનલોડ કરો.">
 <meta name="theme-color" content="#0a2a63">
 
-<!-- Google Fonts: Gujarati-friendly fonts -->
+<!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&family=Navlakha:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
+  /* ============ SPIDER-MAN SPATIAL UI PALETTE ============ */
+  :root {
+    --spider-red: #e31b23;
+    --spider-red-dark: #b3121a;
+    --spider-blue: #0a2a63;
+    --spider-blue-dark: #051a4a;
+    --spider-blue-light: #1a3a8f;
+    --web-gray: #0f0f14;
+    --web-line: rgba(227, 27, 35, 0.35);
+    --gold: #ffd700;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+    --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    --shadow-sm: 0 4px 20px rgba(0,0,0,0.4);
+    --shadow-md: 0 12px 40px rgba(0,0,0,0.5);
+    --shadow-lg: 0 25px 60px rgba(0,0,0,0.6);
+  }
+
   /* ============ RESET & BASE ============ */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Poppins', 'Navlakha', sans-serif;
-    background: #050505;
-    color: #fff;
+    background: var(--web-gray);
+    color: var(--text-main);
     overflow-x: hidden;
     line-height: 1.6;
   }
 
-  /* ============ CSS VARIABLES ============ */
-  :root {
-    --spider-red: #e31b23;
-    --spider-red-dark: #b3121a;
-    --spider-blue: #0a2a63;
-    --spider-blue-light: #1a3a8f;
-    --gold: #ffd700;
-    --glass: rgba(255,255,255,0.07);
-    --glass-border: rgba(255,255,255,0.12);
-    --text-muted: #94a3b8;
-    --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  /* ============ SPIDER-WEB BACKGROUND ============ */
+  .web-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at 50% 50%, rgba(10, 42, 99, 0.25) 0%, transparent 60%),
+                linear-gradient(180deg, #050508 0%, #0a0a12 100%);
+    overflow: hidden;
   }
+  .web-line {
+    position: absolute;
+    border-top: 1px solid var(--web-line);
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    transform: rotate(45deg);
+    animation: web-spin 40s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes web-spin { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
 
-  /* ============ REVEAL ANIMATIONS ============ */
-  .reveal {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: var(--transition);
-  }
-  .reveal.active {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .reveal-left {
-    opacity: 0;
-    transform: translateX(-40px);
-    transition: var(--transition);
-  }
-  .reveal-left.active {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  .reveal-right {
-    opacity: 0;
-    transform: translateX(40px);
-    transition: var(--transition);
-  }
-  .reveal-right.active {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  /* ============ LOADING SPINNER ============ */
+  /* ============ LOADER ============ */
   .loader {
-    position: fixed; inset: 0; background: #050505;
+    position: fixed; inset: 0; background: var(--web-gray);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 9999; transition: opacity 0.8s ease;
+    z-index: 10000; transition: opacity 0.8s ease;
   }
   .loader.fade-out { opacity: 0; pointer-events: none; }
   .spider-loader {
-    width: 60px; height: 60px; border: 4px solid rgba(227,27,35,0.2);
+    width: 70px; height: 70px; border: 4px solid rgba(227,27,35,0.2);
     border-top: 4px solid var(--spider-red); border-radius: 50%;
     animation: spin 1s linear infinite; margin-bottom: 1rem;
+    box-shadow: 0 0 30px rgba(227,27,35,0.3);
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ============ NAVBAR ============ */
   nav {
-    position: fixed; top: 0; width: 100%; padding: 1.2rem 5%;
-    background: rgba(5,5,5,0.85);
-    backdrop-filter: blur(16px);
+    position: fixed; top: 0; width: 100%; padding: 1rem 5%;
+    background: rgba(5,5,8,0.8);
+    backdrop-filter: blur(20px);
     display: flex; justify-content: space-between; align-items: center;
     z-index: 1000; border-bottom: 1px solid var(--glass-border);
     transition: var(--transition);
   }
-  nav.scrolled { padding: 0.8rem 5%; box-shadow: 0 4px 30px rgba(0,0,0,0.6); }
-  .logo { font-size: 1.7rem; font-weight: 900; letter-spacing: 2px; text-decoration: none; color: #fff; }
+  nav.scrolled { padding: 0.7rem 5%; box-shadow: var(--shadow-sm); }
+  .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: 2px; text-decoration: none; color: #fff; }
   .logo span { color: var(--spider-red); }
   .nav-links { display: flex; gap: 2.5rem; list-style: none; }
-  .nav-links a { color: #ccc; text-decoration: none; font-size: 0.95rem; transition: var(--transition); position: relative; }
-  .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--spider-red); transition: var(--transition); }
-  .nav-links a:hover { color: #fff; }
-  .nav-links a:hover::after { width: 100%; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; transition: var(--transition); }
+  .nav-links a:hover { color: var(--spider-red); }
   .nav-download {
     background: linear-gradient(135deg, var(--spider-red), var(--spider-red-dark));
-    color: #fff; padding: 0.9rem 1.8rem; border-radius: 50px;
-    text-decoration: none; font-weight: 700; font-size: 0.95rem;
-    box-shadow: 0 0 25px rgba(227,27,35,0.5);
+    color: #fff; padding: 0.8rem 1.6rem; border-radius: 50px;
+    text-decoration: none; font-weight: 700; font-size: 0.9rem;
+    box-shadow: 0 0 25px rgba(227,27,35,0.4);
     transition: var(--transition);
   }
-  .nav-download:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(227,27,35,0.8); }
+  .nav-download:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(227,27,35,0.6); }
 
   /* ============ HERO ============ */
   .hero {
     min-height: 100vh; display: flex; flex-direction: column;
     justify-content: center; align-items: center;
-    text-align: center; padding: 0 1rem 6rem;
-    background: linear-gradient(180deg, #0a0a0a 0%, #050505 100%);
-    position: relative; overflow: hidden;
+    text-align: center; padding: 0 1rem 8rem;
+    position: relative;
   }
-  .hero::before {
-    content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(circle at 30% 30%, rgba(227,27,35,0.15) 0%, transparent 40%),
-                radial-gradient(circle at 70% 70%, rgba(10,42,99,0.15) 0%, transparent 40%);
-    animation: rotate-bg 20s linear infinite; pointer-events: none; z-index: 0;
-  }
-  @keyframes rotate-bg { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  .hero-content { position: relative; z-index: 1; }
+  .hero-content { position: relative; z-index: 2; }
   .hero-tag {
-    display: inline-block; padding: 0.5rem 1.2rem; background: var(--glass);
-    border: 1px solid var(--glass-border); border-radius: 50px;
+    display: inline-block; padding: 0.6rem 1.4rem; background: var(--glass);
+    border: 1px solid var(--web-line); border-radius: 50px;
     color: var(--spider-red); font-weight: 700; font-size: 0.85rem;
     letter-spacing: 1.5px; margin-bottom: 1.5rem;
-    animation: pulse-red 3s infinite;
-  }
-  @keyframes pulse-red {
-    0%,100% { box-shadow: 0 0 20px rgba(227,27,35,0.4); }
-    50% { box-shadow: 0 0 40px rgba(227,27,35,0.8); }
+    box-shadow: var(--shadow-sm);
   }
   .hero h1 {
-    font-size: clamp(3rem, 7vw, 6rem); font-weight: 900; line-height: 1.05;
-    margin-bottom: 1.4rem; letter-spacing: -2px;
+    font-size: clamp(3rem, 8vw, 7rem); font-weight: 900; line-height: 1;
+    margin-bottom: 1.6rem; letter-spacing: -3px;
     background: linear-gradient(to bottom, #fff 50%, var(--spider-red) 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
   }
   .hero h1 .guj { color: var(--spider-red); font-family: 'Navlakha', sans-serif; }
   .hero p {
-    font-size: clamp(1rem, 2vw, 1.3rem); color: var(--text-muted);
-    max-width: 700px; margin: 0 auto 2.8rem; line-height: 1.7;
+    font-size: clamp(1rem, 2.5vw, 1.4rem); color: var(--text-muted);
+    max-width: 750px; margin: 0 auto 3rem; line-height: 1.8;
   }
-  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
   .btn {
-    padding: 1.1rem 2.4rem; border-radius: 50px; font-weight: 700; font-size: 1rem;
+    padding: 1.2rem 2.6rem; border-radius: 50px; font-weight: 700; font-size: 1rem;
     text-decoration: none; cursor: pointer; transition: var(--transition);
     border: none; display: inline-block; position: relative; overflow: hidden;
   }
-  .btn::before {
-    content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--spider-red), var(--spider-blue));
-    z-index: -1; transition: var(--transition); opacity: 0;
-  }
-  .btn:hover::before { opacity: 1; }
   .btn-download {
     background: linear-gradient(135deg, var(--spider-red), var(--spider-red-dark));
     color: #fff; box-shadow: 0 0 35px rgba(227,27,35,0.5);
   }
   .btn-download:hover { transform: translateY(-4px); box-shadow: 0 0 55px rgba(227,27,35,0.8); }
   .btn-outline {
-    background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.2);
+    background: transparent; color: #fff; border: 2px solid var(--glass-border);
   }
   .btn-outline:hover { border-color: var(--spider-red); color: var(--spider-red); box-shadow: 0 0 30px rgba(227,27,35,0.4); }
 
+  /* ============ DIRECT LOGIN CARD (HERO) ============ */
+  .login-hero {
+    position: relative; z-index: 2;
+    max-width: 520px; margin: 0 auto 2rem;
+  }
+  .login-hero-card {
+    background: rgba(15, 15, 20, 0.6);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--spider-red);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .login-hero-card h3 {
+    color: #fff; font-size: 1.5rem; margin-bottom: 0.8rem;
+  }
+  .login-hero-card p {
+    color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.6rem;
+  }
+
   /* ============ FEATURES ============ */
-  .features { padding: 5rem 5%; background: #080808; border-top: 1px solid rgba(255,255,255,0.05); }
+  .features { padding: 5rem 5%; background: #08080c; border-top: 1px solid var(--glass-border); }
   .section-title {
     font-size: 2rem; font-weight: 800; text-align: center; margin-bottom: 3rem;
     color: #fff; letter-spacing: -0.5px;
@@ -177,32 +182,29 @@
     gap: 2rem; max-width: 1200px; margin: 0 auto;
   }
   .feature-card {
-    background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
     padding: 2.5rem; border-radius: 24px; transition: var(--transition);
-    backdrop-filter: blur(10px); position: relative; overflow: hidden;
+    backdrop-filter: blur(12px); position: relative; overflow: hidden;
+    border-top: 3px solid transparent;
   }
-  .feature-card::before {
-    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
-    background: linear-gradient(to bottom, var(--spider-red), var(--spider-blue));
-    transform: scaleY(0); transition: var(--transition); transform-origin: bottom;
+  .feature-card:hover {
+    transform: translateY(-6px); border-color: var(--spider-red);
+    box-shadow: var(--shadow-md);
+    border-top-color: var(--spider-red);
   }
-  .feature-card:hover::before { transform: scaleY(1); }
-  .feature-card:hover { transform: translateY(-8px); border-color: var(--spider-red); }
-  .feature-icon {
-    font-size: 2.6rem; margin-bottom: 1.2rem; display: block;
-    filter: drop-shadow(0 0 8px rgba(227,27,35,0.3));
-  }
+  .feature-icon { font-size: 2.6rem; margin-bottom: 1.2rem; display: block;
+    filter: drop-shadow(0 0 8px rgba(227,27,35,0.3)); }
   .feature-card h3 { font-size: 1.3rem; margin-bottom: 0.9rem; color: #fff; }
   .feature-card p { color: var(--text-muted); font-size: 0.95rem; }
 
-  /* ============ SHOWCASE / MEDIA ============ */
-  .showcase { padding: 5rem 5%; background: #050505; }
+  /* ============ SHOWCASE ============ */
+  .showcase { padding: 5rem 5%; background: #050508; }
   .showcase-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 1.5rem; max-width: 1200px; margin: 0 auto;
   }
   .showcase-item {
-    background: rgba(255,255,255,0.04); border-radius: 20px;
+    background: rgba(255,255,255,0.03); border-radius: 20px;
     overflow: hidden; border: 1px solid var(--glass-border);
     aspect-ratio: 16/9; position: relative; cursor: pointer;
     transition: var(--transition);
@@ -220,21 +222,18 @@
   .showcase-item:hover::after { opacity: 1; transform: scale(1.2); }
 
   /* ============ DOWNLOAD SECTION ============ */
-  .download-section {
-    padding: 7rem 5%; background: linear-gradient(180deg, #0a0a0a 0%, #050505 100%);
-    text-align: center;
-  }
+  .download-section { padding: 7rem 5%; background: #050508; text-align: center; }
   .download-card {
-    max-width: 650px; margin: 0 auto; background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1); padding: 4rem 2.5rem;
+    max-width: 650px; margin: 0 auto; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08); padding: 4rem 2.5rem;
     border-radius: 40px; backdrop-filter: blur(24px);
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+    box-shadow: var(--shadow-lg);
   }
   .download-card h2 { font-size: 2.2rem; margin-bottom: 1rem; color: #fff; }
   .download-card p { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 1.05rem; }
   .platform-badge {
     display: inline-flex; align-items: center; gap: 1rem;
-    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.12);
     padding: 1.2rem 2rem; border-radius: 50px; margin-bottom: 2rem;
     font-weight: 700; font-size: 1.1rem; color: #fff;
   }
@@ -243,30 +242,24 @@
   .download-options .btn { min-width: 200px; }
 
   /* ============ SUPABASE AUTH ============ */
-  .auth-section { padding: 4rem 5%; background: #080808; border-top: 1px solid rgba(255,255,255,0.05); }
+  .auth-section { padding: 4rem 5%; background: #08080c; border-top: 1px solid var(--glass-border); }
   .auth-card {
-    max-width: 500px; margin: 0 auto; background: rgba(255,255,255,0.04);
-    border: 1px solid var(--glass-border); padding: 3rem 2rem;
-    border-radius: 30px; backdrop-filter: blur(16px);
+    max-width: 500px; margin: 0 auto; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border); border-left: 4px solid var(--spider-blue);
+    padding: 3rem 2rem; border-radius: 30px; backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-md);
   }
   .auth-card h3 { text-align: center; margin-bottom: 1.5rem; color: #fff; font-size: 1.5rem; }
   .google-btn {
-    width: 100%; padding: 1rem; border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 14px; background: rgba(255,255,255,0.05);
+    width: 100%; padding: 1.1rem; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px; background: rgba(255,255,255,0.04);
     color: #fff; font-weight: 600; font-size: 1rem;
     cursor: pointer; transition: var(--transition); display: flex;
     align-items: center; justify-content: center; gap: 0.8rem;
   }
-  .google-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--spider-red); }
+  .google-btn:hover { background: rgba(255,255,255,0.08); border-color: var(--spider-red); }
   .google-btn svg { width: 24px; height: 24px; }
   .auth-note { text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.9rem; }
-
-  /* ============ FOOTER ============ */
-  footer {
-    padding: 3rem 5%; border-top: 1px solid rgba(255,255,255,0.08);
-    text-align: center; color: var(--text-muted); font-size: 0.9rem;
-  }
-  footer a { color: var(--spider-red); text-decoration: none; }
 
   /* ============ CURSOR GLOW ============ */
   .cursor-glow {
@@ -279,15 +272,20 @@
   /* ============ RESPONSIVE ============ */
   @media (max-width: 768px) {
     .nav-links { display: none; }
-    .hero h1 { font-size: 2.6rem; }
+    .hero h1 { font-size: 2.8rem; }
     .features { padding: 4rem 5%; }
     .download-card { padding: 3rem 1.5rem; }
     .download-options { flex-direction: column; align-items: center; }
     .download-options .btn { width: 100%; max-width: 260px; }
+    .login-hero-card { padding: 2rem 1.5rem; }
   }
 </style>
 </head>
 <body>
+
+<div class="web-bg">
+  <div class="web-line"></div>
+</div>
 
 <div class="loader" id="loader">
   <div class="spider-loader"></div>
@@ -303,52 +301,65 @@
     <li><a href="#features">વિશેષતા</a></li>
     <li><a href="#showcase">દેખાવ</a></li>
     <li><a href="#download">ડાઉનલોડ</a></li>
-    <li><a href="#auth">લૉગિન</a></li>
+    <li><a href="#login">લૉગિન</a></li>
   </ul>
   <a href="#download" class="nav-download">ગેમ ડાઉનલોડ કરો</a>
 </nav>
 
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-tag reveal">સુરત ઓપન વર્લ્ડ • ગુજરાતી સ્પાઈડરમેન</div>
-    <h1 class="reveal-left">ગૅમડિયો <span class="guj">સ્પાઈડરમેન</span></h1>
-    <p class="reveal-right">ગુજરાતી કાઠીયાવાડી ખેસ સાથે સ્પાઈડરમેન સૂટ. સુરત શહેરમાં ફ્રી રોમ. કાર, ટ્રેન, પ્લેન, BRTS બસ, ઓટો-રિક્ષા ચલાવો. જાળ શૂટ, વોલ ક્રોલ, સુપર જમ્પ. ગુજરાતી ડાયલોગ્સ અને અવાજ સાથે.</p>
-    <div class="hero-actions reveal">
+    <div class="hero-tag">સુરત ઓપન વર્લ્ડ • ગુજરાતી સ્પાઈડરમેન</div>
+    <h1 class="">ગૅમડિયો <span class="guj">સ્પાઈડરમેન</span></h1>
+    <p>ગુજરાતી કાઠીયાવાડી ખેસ સાથે સ્પાઈડરમેન સૂટ. સુરત શહેરમાં ફ્રી રોમ. કાર, ટ્રેન, પ્લેન, BRTS બસ, ઓટો-રિક્ષા ચલાવો. જાળ શૂટ, વોલ ક્રોલ, સુપર જમ્પ. ગુજરાતી ડાયલોગ્સ અને અવાજ સાથે.</p>
+    <div class="hero-actions">
       <a href="#download" class="btn btn-download">પીસી ડાઉનલોડ (.exe)</a>
-      <a href="GamadiyoSpiderman.apk" class="btn btn-outline" download>એન્ડ્રોઇડ ડાઉનલોડ (.apk)</a>
+      <a href="https://github.com/YOUR_USERNAME/gamadiyo-spiderman/releases/download/v1.0/GamadiyoSpiderman.apk" class="btn btn-outline" download>એન્ડ્રોઇડ ડાઉનલોડ (.apk)</a>
+    </div>
+  </div>
+
+  <!-- DIRECT LOGIN CARD VISIBLE ON HOMEPAGE -->
+  <div class="login-hero">
+    <div class="login-hero-card">
+      <h3>ગૂગલીથી સીધું લૉગિન કરો</h3>
+      <p>Supabase સાથે સુરક્ષિત લૉગિન. યુઝર ID અને નામ જનરેટ થશે – ગેમ અને વેબસાઇટ બંને માટે.</p>
+      <button class="google-btn" onclick="loginWithGoogle()">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s0.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s0.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07h3.66c.89-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Google સાથે લૉગિન
+      </button>
+      <div class="auth-note">લૉગિન પછી તમે ગેમમાં સેવ, લીડરબોર્ડ અને મલ્ટીપ્લેયર ઉપયોગ કરી શકો છો.</div>
     </div>
   </div>
 </section>
 
 <section class="features" id="features">
-  <h2 class="section-title reveal">ગમે તે વિશેષતા <span>Features</span></h2>
+  <h2 class="section-title">ગમે તે વિશેષતા <span>Features</span></h2>
   <div class="features-grid">
-    <div class="feature-card reveal-left">
+    <div class="feature-card">
       <span class="feature-icon">🕷️</span>
       <h3>સ્પાઇડરમેન ક્ષમતાઓ</h3>
       <p>જાળ શૂટ, વોલ ક્રોલ, જાળ સ્વિંગ, સુપર જમ્પ, સ્પાઇડર સેન્સ – બધું કામ કરે છે.</p>
     </div>
-    <div class="feature-card reveal">
+    <div class="feature-card">
       <span class="feature-icon">🚗</span>
       <h3>બધા વાહન ચલાવો</h3>
       <p>સાઇકલ, કાર, ટ્રેન, પ્લેન, BRTS બસ અને ઓટો-રિક્ષા – સુરતના રaste પર ફરો.</p>
     </div>
-    <div class="feature-card reveal-right">
+    <div class="feature-card">
       <span class="feature-icon">🗺️</span>
       <h3>પૂરો સુરત મેપ</h3>
       <p>તાપી નદી, ડુમ્બસ બીચ, નયા ડુમ્બસ બીચ, રેલવે સ્ટેશન, પુલ, બધા વિસ્તાર – જીન્ત પેપર જેવો.</p>
     </div>
-    <div class="feature-card reveal-left">
+    <div class="feature-card">
       <span class="feature-icon">🗣️</span>
       <h3>ગુજરાતી ભાષા</h3>
       <p>ગુજરાતી ડાયલોગ્સ, ગુજરાતી અવાજ (વોઇસ), ગુજરાતી સ્તર અને મૂવી કેમાંટ્સ.</p>
     </div>
-    <div class="feature-card reveal">
+    <div class="feature-card">
       <span class="feature-icon">👥</span>
       <h3>મલ્ટીપ્લેયર</h3>
       <p>Supabase + Google Loginથી યુઝર ID અને નામ જનરેટ થશે – ઓનલાઇન મલ્ટીપ્લેયર મોડ.</p>
     </div>
-    <div class="feature-card reveal-right">
+    <div class="feature-card">
       <span class="feature-icon">🎬</span>
       <h3>સિનેમેટિક શોટ્સ</h3>
       <p>GTA જેવા સિનેમેટિક કેમેરા શોટ્સ, સ્લો મોશન અને લેટરબોક્સ મોડ.</p>
@@ -357,7 +368,7 @@
 </section>
 
 <section class="showcase" id="showcase">
-  <h2 class="section-title reveal">ગેમ્પ્લે <span>Showcase</span></h2>
+  <h2 class="section-title">ગેમ્પ્લે <span>Showcase</span></h2>
   <div class="showcase-grid">
     <div class="showcase-item reveal" data-label="Surat City View"></div>
     <div class="showcase-item reveal" data-label="Dumas Beach"></div>
@@ -369,7 +380,7 @@
 </section>
 
 <section class="download-section" id="download">
-  <div class="download-card reveal">
+  <div class="download-card">
     <div class="platform-badge"><span>📱</span>Android APK + Windows EXE</div>
     <h2>ગેમ ડાઉનલોડ કરો</h2>
     <p>ગૅમડિયો સ્પાઈડરમેન – સુરત ઓપન વર્લ્ડ. પીસી અને ફોન બંને પર ચાલે છે. માફ્ટ વર્ઝન.</p>
@@ -377,7 +388,7 @@
       <a href="https://github.com/YOUR_USERNAME/gamadiyo-spiderman/releases/latest/download/GamadiyoSpiderman_Windows.zip" class="btn btn-download">
         💻 પીસી (.exe) – 150 MB
       </a>
-      <a href="GamadiyoSpiderman.apk" class="btn btn-outline" download>
+      <a href="https://github.com/YOUR_USERNAME/gamadiyo-spiderman/releases/download/v1.0/GamadiyoSpiderman.apk" class="btn btn-outline" download>
         📱 એન્ડ્રોઇડ (.apk)
       </a>
     </div>
@@ -387,8 +398,8 @@
   </div>
 </section>
 
-<section class="auth-section" id="auth">
-  <div class="auth-card reveal">
+<section class="auth-section" id="login">
+  <div class="auth-card">
     <h3>ગૂગલીથી લૉગિન કરો</h3>
     <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">
       Supabase સાથે સુરક્ષિત લૉગિન. યુઝર ID અને નામ જનરેટ થશે, મલ્ટીપ્લેયર મોડ માટે ઉપયોગી.
@@ -403,7 +414,7 @@
 
 <footer>
   <p>© 2026 ગૅમડિયો સ્પાઈડરમેન — સુરત ઓપન વર્લ્ડ ગેમ. બનાવ્યું Godot 4.4 + Supabase + Vercel સાથે.</p>
-  <p><a href="#privacy">ગોપનીયતા નીતિ</a> | <a href="#contact">સંપર્ક</a> | <a href="#support">સપોર્ટ</a></p>
+  <p><a href="#privacy" style="color: var(--spider-red);">ગોપનીયતા નીતિ</a> | <a href="#contact" style="color: var(--spider-red);">સંપર્ક</a> | <a href="#support" style="color: var(--spider-red);">સપોર્ટ</a></p>
 </footer>
 
 <script>
@@ -412,7 +423,6 @@
     const loader = document.getElementById('loader');
     loader.classList.add('fade-out');
     setTimeout(() => loader.remove(), 800);
-    initRevealAnimations();
   });
 
   /* ============ Navbar scroll ============ */
@@ -421,20 +431,6 @@
     if (window.scrollY > 50) navbar.classList.add('scrolled');
     else navbar.classList.remove('scrolled');
   });
-
-  /* ============ Reveal on scroll ============ */
-  function initRevealAnimations() {
-    const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    reveals.forEach(el => observer.observe(el));
-  }
 
   /* ============ Custom cursor glow ============ */
   const cursor = document.getElementById('cursorGlow');
@@ -455,7 +451,7 @@
     btn.disabled = true;
 
     try {
-      // Replace with your actual Supabase project URL
+      // Supabase URL - apna asli project ref yahan daalo
       const SUPABASE_URL = 'https://your-project-ref.supabase.co';
       const authUrl = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=https://rajkumarsaloon.vercel.app/auth-callback';
       window.location.href = authUrl;
