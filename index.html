@@ -274,7 +274,7 @@
   /* ============ SUPABASE CONNECTION ============ */
   const SUPABASE_URL = 'https://dhrfdttwmjcuerucnmpe.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_2F3QzAh34_u00d7-gO6aOg_1gRoV735';
-  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const googleBtn = document.getElementById('googleBtn');
   const loading = document.getElementById('loading');
